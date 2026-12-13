@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bank Exam Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+/* ========================= */
+/* TIMER AREA */
+/* ========================= */
+
+#timer-container{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:#f4f6f9;
+    padding-bottom:10px;
+}
+
+#timer{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.timer-buttons{
+    text-align:center;
+}
+
+#pauseBtn,
+#resumeBtn{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin:5px;
+}
+
+#pauseBtn{
+    background:#ff9800;
+    color:white;
+}
+
+#resumeBtn{
+    background:#28a745;
+    color:white;
+}
+
+.question{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.option{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.option:hover{
+    background:#f0f0f0;
+}
+
+.selected{
+    background:#cfe2ff;
+    border:2px solid #0d6efd;
+}
+
+.mark-btn{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff9800;
+    color:white;
+}
+
+.marked{
+    background:#ffcc80 !important;
+}
+
+.review-marked{
+    background:#e0e0e0 !important;
+    border:2px solid #9e9e9e;
+}
+
+.clear-btn{
+    margin-top:10px;
+    margin-left:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    width:100%;
+    padding:15px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.result-box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.review-btn{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.review-question{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.unanswered{
+    color:orange;
+    font-weight:bold;
+}
+
+.correct-answer{
+    background:#d4edda;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.disabled-option{
+    pointer-events:none;
+    opacity:0.6;
+}
+
+.disabled-btn{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bank Exam MCQ Quiz</h1>
+
+<!-- ========================= -->
+<!-- TIMER -->
+<!-- ========================= -->
+
+<div id="timer-container">
+
+    <div id="timer">
+        Time Left: 20:00
+    </div>
+
+    <div class="timer-buttons">
+
+        <button id="pauseBtn" onclick="pauseTimer()">
+            Pause
+        </button>
+
+        <button id="resumeBtn" onclick="resumeTimer()" disabled>
+            Resume
+        </button>
+
+    </div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button class="submit-btn" onclick="submitQuiz()">
+Submit Quiz
+</button>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTIONS AREA
+// ===============================
+
+const questions = [
+{q:"Which of the following Indian cities is popularly known as the 'Golden City' ", options:["Amritsar","Jaipur","Varanasi","Lucknow"], answer:0},
+
+{q:"Ahmedabad, a major industrial and textile centre in Gujarat, is popularly associated with which of the following nicknames due to its historical importance in the textile industry?", options:["Manchester of the South","Manchester of India","Manchester of the North","Boston of India"], answer:1},
+
+{q:"Mumbai, the financial capital of India and a major metropolitan city in Maharashtra, is historically known by which of the following geographical nicknames?", options:["Gateway of Eastern India","City of Castles","City of Seven Islands","Venice of the East"], answer:2},
+
+{q:"Which coastal city in the state of Kerala is popularly known as the 'Queen of the Arabian Sea' because of its historical significance as a major port and trading centre?", options:["Kozhikode","Thiruvananthapuram","Mangaluru","Kochi"], answer:3},
+
+{q:"Bangalore, officially known as Bengaluru and the capital of Karnataka, is associated with several technological and scientific identities. Which of the following is NOT among its popular nicknames?", options:["Space City","Pink City","Silicon Valley of India","Electronic City of India"], answer:1},
+
+{q:"Which Indian city is popularly referred to as the 'Garden City of India' and is also widely recognised as a major information technology hub?", options:["Pune","Hyderabad","Bangalore","Chennai"], answer:2},
+
+{q:"The nickname 'Silicon Valley of India' is associated with which Indian metropolitan city that has emerged as a leading centre for information technology (IT), software development and start-up ecosystems?", options:["Bangalore","Mumbai","Ahmedabad","Gurugram"], answer:0},
+
+{q:"Which of the following cities is popularly known as the 'Electronic City of India', reflecting its importance in the country's electronics and information technology sectors?", options:["Hyderabad","Pune","Chennai","Bangalore"], answer:3},
+
+{q:"Jaipur, the capital city of Rajasthan, is internationally recognised by a distinctive colour-based nickname. Which of the following correctly identifies this nickname?", options:["Golden City","Pink City","Blue Mountains","City of Lakes"], answer:1},
+
+{q:"Which Indian metropolitan city is associated with the nickname 'Gateway of India' and is also home to the famous historical monument bearing the same name?", options:["Kolkata","Chennai","Mumbai","Cochin"], answer:2},
+
+{q:"Hyderabad and Secunderabad, two historically significant urban centres in Telangana, are collectively identified by which of the following nicknames?", options:["Twin City","City of Buildings","City of Castles","City of Festivals"], answer:0},
+
+{q:"Madurai, an important cultural and historical city in Tamil Nadu, is popularly known by which nickname because of its rich tradition of religious, cultural and social celebrations?", options:["City of Temples","City of Nawabs","City of Weavers","City of Festivals"], answer:3},
+
+{q:"Pune, a major urban and educational centre in Maharashtra, is popularly associated with which of the following nicknames that also reflects its historical connection with rail transport?", options:["Deccan Queen","Dakshin Queen","Queen of the Mountains","Queen of Arabian Sea"], answer:0},
+
+{q:"Which metropolitan city in eastern India is popularly known as the 'City of Buildings', reflecting its distinctive architectural and historical urban landscape?", options:["Bhubaneswar","Kolkata","Patna","Ranchi"], answer:1},
+
+{q:"Kolkata, the capital of West Bengal, has historically served as an important commercial and administrative centre in eastern India. Which nickname is associated with its geographical and commercial significance?", options:["Gateway of India","Gateway of Eastern India","Manchester of India","City of Seven Islands"], answer:1},
+
+{q:"The Godavari River, one of the major river systems of peninsular India, is popularly associated with which of the following nicknames in the given geographical references?", options:["Old Mahanadhi","Sorrow of Bihar","Sacred River","Dakshin Queen"], answer:3},
+
+{q:"Which of the following rivers is popularly referred to as the 'Old Ganga' because of its geographical and cultural significance in peninsular India?", options:["Krishna","Godavari","Mahanadi","Narmada"], answer:1},
+
+{q:"which state is popularly associated with the nickname 'Egg Bowl of Asia' ?", options:["Tamil nadu","Madhya pradesh","Andhra pradesh","Maharashtra"], answer:2},
+
+{q:"Which Indian state is popularly known as the 'Rice Bowl of India' in the given list, reflecting its importance in agricultural production and rice cultivation?", options:["Punjab","Andhra Pradesh","Haryana","West Bengal"], answer:1},
+
+{q:"Madhya Pradesh, a major central Indian state with substantial agricultural activity, is popularly associated with which of the following agricultural nicknames?", options:["Egg Bowl of Asia","Rice Bowl of India","Garden of Spices of India","Soya Region"], answer:3},
+
+{q:"Which industrial city in Tamil Nadu, is popularly known as the 'Manchester of the South'.'?", options:["Ahmedabad","Kanpur","Mumbai","Coimbatore"], answer:3},
+
+{q:"Lucknow, the capital of Uttar Pradesh and a historically important centre of Awadhi culture, architecture and cuisine, is popularly known by which of the following nicknames?", options:["City of Buildings","City of Nawabs","City of Weavers","City of Festivals"], answer:1},
+
+{q:"Which coastal city in Kerala is popularly known as the 'Venice of the East', owing to its network of waterways, canals and historical trading connections?", options:["Trivandrum","Kozhikode","Alappuzha","Kochi"], answer:3},
+
+{q:"The Damodar River, which flows through eastern India and has historically caused devastating floods in its basin, is popularly known by which nickname?", options:["Sorrow of Bihar","Old Ganga","Sorrow of Bengal","Dakshin Queen"], answer:2},
+
+{q:"Which of the following rivers is traditionally referred to as the 'Sorrow of Bihar' because of the recurring floods and destruction caused in the surrounding regions?", options:["Damodar","Kosi","Godavari","Mahanadi"], answer:1},
+
+{q:"The Nilgiri Hills, forming part of the Western Ghats in southern India, are popularly identified by which of the following geographical nicknames?", options:["Blue Mountains","Queen of the Mountains","Switzerland of India","Heaven of India"], answer:0},
+
+{q:"Mussoorie, a popular hill station situated in Uttarakhand and known for its scenic Himalayan surroundings, is popularly referred to by which of the following names?", options:["Blue Mountains","Queen of the Mountains","Switzerland of India","Heaven of India"], answer:1},
+
+{q:"Which of the following rivers is widely recognised by the nickname 'Sacred River' in the given list and holds immense religious and cultural significance in India?", options:["Godavari","Kosi","Ganga","Damodar"], answer:2},
+
+{q:"Mumbai, Maharashtra's major metropolitan and entertainment centre, is popularly referred to as the 'Hollywood of India' because of its importance in which industry?", options:["Textile industry","Information technology industry","Shipbuilding industry","Film industry"], answer:3},
+
+{q:"Which city in eastern India is associated with the nickname 'City of Castles' and is also known for its historical colonial-era architecture?", options:["Kolkata","Patna","Lucknow","Bhubaneswar"], answer:0},
+
+{q:"Punjab, a northwestern Indian state with a historically important river-based agricultural landscape, is popularly referred to by which geographical nickname?", options:["Soya Region","State of Five Rivers","Rice Bowl of India","Egg Bowl of Asia"], answer:1},
+
+{q:"Panipat is popularly known by which of the following nicknames?", options:["City of Buildings","Manchester of the North","City of Weavers","City of Castles"], answer:2},
+
+{q:"Srinagar is popularly known as which of the following ?", options:["City of Seven Islands","City of Lakes","City of Festivals","Golden City"], answer:1},
+
+{q:"Jamshedpur, an important industrial city in Jharkhand, is popularly known as the 'Steel City of India'. Which of the following is another nickname associated with the same city in the given list?", options:["Pittsburg of India","Manchester of India","City of Castles","Manchester of the North"], answer:0},
+
+{q:"Which of the following cities is associated with the nickname 'City of Temples' in the given list and is particularly recognised as an important religious and cultural centre?", options:["Ahmedabad","Bhubaneswar","Coimbatore","Panipat"], answer:1},
+
+{q:"Which city popularly referred to as the 'Manchester of the North'.?", options:["Coimbatore","Ahmedabad","Kanpur","Jaipur"], answer:2},
+
+{q:"New Delhi, the national capital of India and an important centre for political, administrative and diplomatic activities, is popularly known by which of the following nicknames?", options:["City of Rallies","City of Buildings","Gateway of Eastern India","City of Castles"], answer:0},
+
+{q:"Jammu and Kashmir, a region in northern India known for its Himalayan landscapes, valleys and natural beauty, is popularly described by which of the following nicknames?", options:["Blue Mountains","Land of snow","Heaven of India","Queen of the Mountains"], answer:2},
+
+{q:"Ahmedabad, Gujarat, is associated with more than one popular nickname in the given list. Apart from 'Manchester of India', which of the following names is also associated with this city?", options:["Pittsburg of India","Boston of India","Manchester of the South","City of Nawabs"], answer:1},
+
+{q:"Keralam, a southern Indian state is popularly referred to as which of the following?", options:["Soya Region","Rice Bowl of India","Garden of Spices of India","Egg Bowl of Asia"], answer:2},
+
+{q:"Kashmir, a geographically significant region in northern India known for its scenic valleys, mountains and natural landscapes, is popularly known by which international-comparison-based nickname?", options:["Switzerland of India","Land of snow","Blue Mountains","Queen of the Mountains"], answer:0},
+
+{q:"which city is associated with the nickname 'Abode of God'?", options:["Varanasi","Haridwar","Prayag","Rishikesh"], answer:2},
+
+{q:"Jamshedpur, located in Jharkhand and recognised for its steel and heavy industrial development, is popularly known by which nickname that compares it with a major industrial city in the United States?", options:["Boston of India","Pittsburg of India","Manchester of India","Silicon Valley of India"], answer:1},
+
+{q:"Consider the following pairs of Indian cities and their popular nicknames: (1) Bangalore – Space City, (2) Jaipur – Blue City, (3) Lucknow – City of Nawabs, and (4) Panipat – City of Weavers. Which of the above pairs are correctly matched according to the given geographical references?", options:["1, 2 and 3 only","2 and 4 only","1, 3 and 4 only","1, 2, 3 and 4"], answer:2},
+
+{q:"Consider the following nickname–place combinations: (1) Sorrow of Bengal – Damodar River, (2) Sorrow of Bihar – Kosi River, (3) Old Ganga – Godavari River, and (4) Sacred River – Ganga River. Which of the following options correctly identifies all the combinations?", options:["1 and 2 only","1, 2 and 3 only","2, 3 and 4 only","1, 2, 3 and 4"], answer:3},
+];
+
+
+
+// ===============================
+// VARIABLES
+// ===============================
+
+let userAnswers = new Array(questions.length).fill(null);
+
+let markedForReview = new Array(questions.length).fill(false);
+
+let submitted = false;
+
+// ===============================
+// LOAD QUIZ
+// ===============================
+
+function loadQuiz(){
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((question,index)=>{
+
+        const qDiv = document.createElement("div");
+
+        qDiv.classList.add("question");
+
+        qDiv.id = `question_${index}`;
+
+        qDiv.innerHTML = `
+        <h3>Q${index+1}. ${question.q}</h3>
+        `;
+
+        question.options.forEach((option,optIndex)=>{
+
+            const opt = document.createElement("div");
+
+            opt.classList.add("option");
+
+            opt.innerText = option;
+
+            opt.onclick = ()=>selectOption(index,optIndex,opt);
+
+            opt.id = `q${index}_opt${optIndex}`;
+
+            qDiv.appendChild(opt);
+
+        });
+
+        // MARK BUTTON
+
+        const markBtn = document.createElement("button");
+
+        markBtn.innerText = "Mark For Review";
+
+        markBtn.classList.add("mark-btn");
+
+        markBtn.onclick = ()=>toggleMark(index,markBtn);
+
+        qDiv.appendChild(markBtn);
+
+        // CLEAR BUTTON
+
+        const clearBtn = document.createElement("button");
+
+        clearBtn.innerText = "Clear";
+
+        clearBtn.classList.add("clear-btn");
+
+        clearBtn.onclick = ()=>clearAnswer(index);
+
+        qDiv.appendChild(clearBtn);
+
+        quizDiv.appendChild(qDiv);
+
+    });
+
+}
+
+// ===============================
+// SELECT OPTION
+// ===============================
+
+function selectOption(qIndex,optIndex,element){
+
+    if(submitted) return;
+
+    userAnswers[qIndex] = optIndex;
+
+    const options = document.querySelectorAll(`[id^="q${qIndex}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+}
+
+// ===============================
+// MARK FOR REVIEW
+// ===============================
+
+function toggleMark(index,button){
+
+    markedForReview[index] = !markedForReview[index];
+
+    const questionBox = document.getElementById(`question_${index}`);
+
+    if(markedForReview[index]){
+
+        button.classList.add("marked");
+
+        button.innerText = "Marked For Review";
+
+        questionBox.classList.add("review-marked");
+
+    }else{
+
+        button.classList.remove("marked");
+
+        button.innerText = "Mark For Review";
+
+        questionBox.classList.remove("review-marked");
+
+    }
+
+}
+
+// ===============================
+// CLEAR ANSWER
+// ===============================
+
+function clearAnswer(index){
+
+    if(submitted) return;
+
+    userAnswers[index] = null;
+
+    const options = document.querySelectorAll(`[id^="q${index}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+}
+
+// ===============================
+// SUBMIT QUIZ
+// ===============================
+
+function submitQuiz(){
+
+    if(submitted) return;
+
+    submitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        if(userAns === null){
+
+            unansweredCount++;
+
+        }
+        else if(userAns === question.answer){
+
+            score += 1;
+            correctCount++;
+
+        }
+        else{
+
+            score -= 0.25;
+            wrongCount++;
+
+        }
+
+    });
+
+    let attempted = correctCount + wrongCount;
+
+    let accuracy = attempted > 0
+    ? ((correctCount/attempted)*100).toFixed(2)
+    : 0;
+
+    document.body.innerHTML = `
+
+    <div class="container">
+
+        <div class="result-box">
+
+            <h1>Quiz Submitted ✅</h1>
+
+            <h2>Total Score: ${score.toFixed(2)}</h2>
+
+            <h3>Correct Answers: ${correctCount}</h3>
+
+            <h3>Wrong Answers: ${wrongCount}</h3>
+
+            <h3>Unanswered Questions: ${unansweredCount}</h3>
+
+            <h3>Accuracy: ${accuracy}%</h3>
+
+            <button class="review-btn" onclick="reviewAnswers()">
+            Review Answers
+            </button>
+
+            <div id="reviewSection"></div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// REVIEW ANSWERS
+// ===============================
+
+function reviewAnswers(){
+
+    const reviewSection = document.getElementById("reviewSection");
+
+    let html = `<h1 style="margin-top:40px;">Review Section</h1>`;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        let status = "";
+        let marks = "";
+
+        if(userAns === null){
+
+            status = `<span class="unanswered">Unanswered</span>`;
+            marks = `0 Marks`;
+
+        }
+        else if(userAns === question.answer){
+
+            status = `<span class="correct">Correct ✅</span>`;
+            marks = `+1 Mark`;
+
+        }
+        else{
+
+            status = `<span class="wrong">Wrong ❌</span>`;
+            marks = `-0.25 Mark`;
+
+        }
+
+        html += `
+
+        <div class="review-question">
+
+            <h3>Q${index+1}. ${question.q}</h3>
+
+            <p>${status}</p>
+
+            <p><b>Marks:</b> ${marks}</p>
+
+            <p>
+            <b>Your Answer:</b>
+            ${
+                userAns === null
+                ? "Not Attempted"
+                : question.options[userAns]
+            }
+            </p>
+
+            <div class="correct-answer">
+            <b>Correct Answer:</b>
+            ${question.options[question.answer]}
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    reviewSection.innerHTML = html;
+
+}
+
+// ===============================
+// TIMER
+// ===============================
+
+let time = 1800;
+
+let timer;
+
+let isPaused = false;
+
+function startTimer(){
+
+    timer = setInterval(()=>{
+
+        if(!isPaused){
+
+            let minutes = Math.floor(time/60);
+
+            let seconds = time%60;
+
+            document.getElementById("timer").innerText =
+            `Time Left: ${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+
+            time--;
+
+            if(time < 0){
+
+                clearInterval(timer);
+
+                alert("Time is up! Quiz auto-submitted.");
+
+                submitQuiz();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+// ===============================
+// PAUSE TIMER
+// ===============================
+
+function pauseTimer(){
+
+    if(submitted) return;
+
+    isPaused = true;
+
+    document.getElementById("pauseBtn").disabled = true;
+
+    document.getElementById("resumeBtn").disabled = false;
+
+    // Disable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.add("disabled-option");
+    });
+
+    // Disable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = true;
+        btn.classList.add("disabled-btn");
+    });
+
+}
+// ===============================
+// RESUME TIMER
+// ===============================
+
+function resumeTimer(){
+
+    if(submitted) return;
+
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+
+    document.getElementById("resumeBtn").disabled = true;
+
+    // Enable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.remove("disabled-option");
+    });
+
+    // Enable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = false;
+        btn.classList.remove("disabled-btn");
+    });
+
+}
+// ===============================
+
+loadQuiz();
+
+startTimer();
+
+</script>
+
+</body>
+</html>
